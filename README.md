@@ -19,6 +19,7 @@ Featured in YouTube videos with together **more than a million views!**
 ## Usage
 
 To run: `fib <nth Fibonacci number>`
+
 To run without timing: `fib -p <nth Fibonacci number>`
 
 ## Building
