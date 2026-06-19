@@ -4,7 +4,7 @@ Fibonacci calculator program. Last updated `19 June 2026`.
 
 See the [homepage](https://s0ftwave.net/fib/).
 
-![/fibScreen1.png]
+![Screenshot!](/fibScreen1.png)
 
 ## Usage
 
