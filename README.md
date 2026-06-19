@@ -6,6 +6,16 @@ See the [homepage](https://s0ftwave.net/fib/).
 
 ![Screenshot!](/fibScreen1.png)
 
+Featured in YouTube videos with together **more than a million views!** 
+
+[![Watch the video](https://img.youtube.com/vi/MbIiAr5dt24/mqdefault.jpg)](https://youtu.be/MbIiAr5dt24)
+
+### [Computers are fast!](https://youtu.be/MbIiAr5dt24)
+
+[![Watch the video](https://img.youtube.com/vi/cmshJmQ6o90/mqdefault.jpg)](https://youtu.be/cmshJmQ6o90)
+
+### [Computers are REALLY fast!](https://youtu.be/cmshJmQ6o90)
+
 ## Usage
 
 To run: `fib <nth Fibonacci number>`
