@@ -6,6 +6,7 @@
 // And more by Softwave ^_^
 // Public Domain
 // https://creativecommons.org/publicdomain/zero/1.0/
+// Last updated: 19 June 2026
 
 #include <stdio.h>
 #include <stdlib.h>

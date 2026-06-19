@@ -1,5 +1,13 @@
 // Calculate Fibonacci Numbers
 // Originally written by Softwave (https://s0ftwave.net/)
+// (https://github.com/Softwave)
+// Additions by by Francesco146] (https://github.com/Francesco146)
+// and LizzyFleckenstein03 (https://github.com/LizzyFleckenstein03)
+// And more by Softwave ^_^
+// Public Domain
+// https://creativecommons.org/publicdomain/zero/1.0/
+// Last updated: 19 June 2026
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
