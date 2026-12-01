@@ -1,17 +1,15 @@
-// Calculate Fibonacci Numbers
+// Calculate Fibonacci Numbers (GMP's built-in fast version)
 // Originally written by Softwave (https://s0ftwave.net/)
-// (https://github.com/Softwave)
-// Additions by by Francesco146] (https://github.com/Francesco146)
-// and LizzyFleckenstein03 (https://github.com/LizzyFleckenstein03)
-// And more by Softwave ^_^
+// Updated: December 2026
 // Public Domain
 // https://creativecommons.org/publicdomain/zero/1.0/
-// Last updated: 19 June 2026
 
 #include <stdio.h>
+#include <locale.h>
 #include <stdlib.h>
 #include <string.h>
 #include <gmp.h>
+#include "myfib.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -20,7 +18,7 @@ static double now_seconds(void)
     LARGE_INTEGER freq, t;
     QueryPerformanceFrequency(&freq);
     QueryPerformanceCounter(&t);
-    return (double) t.QuadPart / (double) freq.QuadPart;
+    return (double)t.QuadPart / (double)freq.QuadPart;
 }
 #else
 #include <time.h>
@@ -28,105 +26,169 @@ static double now_seconds(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (double) ts.tv_sec + (double) ts.tv_nsec / 1e9;
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
 }
 #endif
 
+/* mpz_sizeinbase is sometimes one too big,
+ * because of how it uses bits to quickly count digits.
+ * So we make sure it is exact. We compare it
+ * with the smallest number with sz digits (10^(sz-1))
+ * and if it's smaller, we remove one digit from the count.
+ */
+static size_t exact_digits(const mpz_t f)
+{
+    size_t sz = mpz_sizeinbase(f, 10);
+    if (sz <= 1)
+    {
+        return 1;
+    }
+
+    mpz_t p;
+    mpz_init(p);
+    mpz_ui_pow_ui(p, 10, sz - 1);
+    if (mpz_cmp(f, p) < 0)
+    {
+        sz--;
+    }
+    mpz_clear(p);
+    return sz;
+}
+
+static int usage(const char *prog)
+{
+    fprintf(stderr,
+            "fib.c -- Fast Fibonacci number calculator\n"
+            "by Softwave (https://s0ftwave.net/)\n"
+            "usage: %s [-s] [-t] [-d] NUM\n"
+            "  -s, --silent  Don't print output number.\n"
+            "  -t, --time    Print calc time.\n"
+            "  -d, --digits  Print digit count.\n"
+            "Options can be combined and put in any order (ex: -std).\n",
+            prog);
+    return EXIT_FAILURE;
+}
+
 int main(int argc, char *argv[])
 {
-    // Get User Input
-    if (argc < 2 || argc > 3)
-    {
-        printf("usage: %s [-p] NUM\n", argv[0]);
-        return EXIT_FAILURE;
-    }
-
-    int plain = 0;
+    setlocale(LC_NUMERIC, ""); // So we can put commas in the thousands place
+    int showNumber = 1;
+    int showTime = 0;
+    int showDigits = 0;
     char *num_arg = NULL;
 
-    if (argc == 3)
+    // Command line args. --silent, --time, --digits, and the input num.
+    for (int i = 1; i < argc; i++)
     {
-        if (strcmp(argv[1], "-p") == 0 || strcmp(argv[1], "--plain") == 0)
+        const char *arg = argv[i];
+
+        if (strcmp(arg, "--silent") == 0)
         {
-            plain = 1;
+            showNumber = 0;
+        }
+        else if (strcmp(arg, "--time") == 0)
+        {
+            showTime = 1;
+        }
+        else if (strcmp(arg, "--digits") == 0)
+        {
+            showDigits = 1;
+        }
+        else if (arg[0] == '-' && arg[1] != '\0')
+        {
+            // Combining params. Ex: -std
+            for (const char *c = arg + 1; *c != '\0'; c++)
+            {
+                if (*c == 's')
+                {
+                    showNumber = 0;
+                }
+                else if (*c == 't')
+                {
+                    showTime = 1;
+                }
+                else if (*c == 'd')
+                {
+                    showDigits = 1;
+                }
+                else
+                {
+                    fprintf(stderr, "%s: unknown option '-%c'\n", argv[0], *c);
+                    return usage(argv[0]);
+                }
+            }
+        }
+        else if (num_arg == NULL)
+        {
+            num_arg = argv[i];
         }
         else
         {
-            printf("usage: %s [-p] NUM\n", argv[0]);
-            return EXIT_FAILURE;
+            fprintf(stderr, "%s: unexpected argument '%s'\n", argv[0], arg);
+            return usage(argv[0]);
         }
-        num_arg = argv[2];
     }
-    else
+
+    if (num_arg == NULL)
     {
-        num_arg = argv[1];
+        return usage(argv[0]);
     }
 
-    long count = strtol(num_arg, NULL, 10);
+    char *end = NULL;
+    unsigned long count = strtoul(num_arg, &end, 10);
+    if (*end != '\0' || end == num_arg)
+    {
+        fprintf(stderr, "%s: invalid number '%s'\n", argv[0], num_arg);
+        return usage(argv[0]);
+    }
 
-    // Setup GMP
-    mpz_t a, b, p, q;
-    mpz_init_set_ui(a, 1);
-    mpz_init_set_ui(b, 0);
-    mpz_init_set_ui(p, 0);
-    mpz_init_set_ui(q, 1);
+    mpz_t f;
+    mpz_init(f);
 
-    mpz_t tmp;
-    mpz_init(tmp);
-
-    // Start timing
     const double start_time = now_seconds();
-
-    while (count > 0)
-    {
-        if (count % 2 == 0)
-        {
-            mpz_mul(tmp, q, q);
-            mpz_mul(q, q, p);
-            mpz_mul_2exp(q, q, 1);
-            mpz_add(q, q, tmp);
-            mpz_mul(p, p, p);
-            mpz_add(p, p, tmp);
-            count /= 2;
-        }
-        else
-        {
-            mpz_mul(tmp, a, q);
-            mpz_mul(a, a, p);
-            mpz_addmul(a, b, q);
-            mpz_add(a, a, tmp);
-            mpz_mul(b, b, p);
-            mpz_add(b, b, tmp);
-            count -= 1;
-        }
-    }
-
-    // End timing
+    /* We can use the built-in fibonacci function that GMP has,
+    * but I've wanted to make my own. ^_^
+    mpz_initpz_fib_ui(f, count);*/
+    my_fib(f, count);
     const double end_time = now_seconds();
 
-    // Print the result to standard out
-    mpz_out_str(stdout, 10, b);
-    printf("\n");
-
-    // Cleanup
-    mpz_clear(a);
-    mpz_clear(b);
-    mpz_clear(p);
-    mpz_clear(q);
-    mpz_clear(tmp);
-
-    // Print time taken (unless plain mode)
-    if (!plain)
+    // Print the num itself
+    size_t digits = 0;
+    if (showNumber)
     {
-        const double time_taken = end_time - start_time;
-        if (printf("Calculation Time: %lf seconds\n", time_taken) < 0)
+        // mpz_out_str is how many chars were
+        // written out. IE: the digit count.
+        digits = mpz_out_str(stdout, 10, f);
+        printf("\n");
+        if (digits == 0)
         {
             return EXIT_FAILURE;
         }
-        if (fflush(stdout) == EOF)
-        {
-            return EXIT_FAILURE;
-        }
+    }
+    else if (showDigits)
+    {
+        digits = exact_digits(f);
+    }
+
+    mpz_clear(f);
+
+    // Print the input number as the nth Fibonacci number if we're showing stats
+    if ((showDigits || showTime) && printf("\nF(%'lu)\n", count) < 0)
+    {
+        return EXIT_FAILURE;
+    }
+    if (showDigits && printf("Digits: %'zu\n", digits) < 0)
+    {
+        return EXIT_FAILURE;
+    }
+    if (showTime &&
+        printf("Calculation Time: %lf seconds\n", end_time - start_time) < 0)
+    {
+        return EXIT_FAILURE;
+    }
+    if (fflush(stdout) == EOF)
+    {
+        return EXIT_FAILURE;
     }
 
     return EXIT_SUCCESS;
