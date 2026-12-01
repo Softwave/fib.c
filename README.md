@@ -22,7 +22,8 @@ Params can be mixed and combined.
 
 **Build on UNIX** *(requires GMP)*: `gcc fib.c -o fib -lgmp -O3`
 
-**Cross-build for Windows from UNIX** *(requires w64-mingw32 & mingw64-gmp)*: `x86_64-w64-mingw32-gcc fib.c -o fib.exe -lgmp -O3`
+**Cross-build for Windows from UNIX** *(requires w64-mingw32 & mingw64-gmp)*: `x86_64-w64-mingw32-gcc fib.c -o fib.exe libgmp-10.dll -O3
+`
 
 **Build for MS-DOS** *(requires djgpp and GMP for it)*: `gcc fibdos.c -o fibdos.exe -lgmp -O3 -std=gnu99`
 
