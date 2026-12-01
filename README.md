@@ -50,7 +50,9 @@ Featured in YouTube videos with together **more than a million views!**
 
 ### [Computers are REALLY fast!](https://youtu.be/cmshJmQ6o90)
 
+## News 
 
+**Coming soon as an iPhone app!** 
 
 ## License 
 
