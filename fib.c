@@ -173,20 +173,20 @@ int main(int argc, char *argv[])
     mpz_clear(f);
 
     // Print the input number as the nth Fibonacci number if we're showing stats
-    if ((showDigits || showTime) && printf("\nF(%'lu)\n", count) < 0)
+    if ((showDigits || showTime) && fprintf(stderr, "\nF(%'lu)\n", count) < 0)
     {
         return EXIT_FAILURE;
     }
-    if (showDigits && printf("Digits: %'zu\n", digits) < 0)
+    if (showDigits && fprintf(stderr, "Digits: %'zu\n", digits) < 0)
     {
         return EXIT_FAILURE;
     }
     if (showTime &&
-        printf("Calculation Time: %lf seconds\n", end_time - start_time) < 0)
+        fprintf(stderr, "Calculation Time: %lf seconds\n", end_time - start_time) < 0)
     {
         return EXIT_FAILURE;
     }
-    if (fflush(stdout) == EOF)
+    if (fflush(stdout) == EOF || fflush(stderr) == EOF)
     {
         return EXIT_FAILURE;
     }
